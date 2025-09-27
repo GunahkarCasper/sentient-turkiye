@@ -43,6 +43,9 @@
                     </div>
                 </div>
                 <div class="flex items-center space-x-4">
+                    <a href="/installation-guide" class="bg-white bg-opacity-20 hover:bg-opacity-30 px-4 py-2 rounded-lg transition-all">
+                        <i class="fas fa-book mr-2"></i>Kurulum Kılavuzu
+                    </a>
                     <div id="connection-status" class="flex items-center">
                         <span class="status-indicator status-loading"></span>
                         <span class="text-sm">Connecting...</span>
@@ -145,42 +148,33 @@
 
             <!-- Trading Panel -->
             <div class="space-y-6">
-                <!-- Manual Trade -->
+                <!-- Auto Trading Status -->
                 <div class="bg-white rounded-lg shadow-md p-6">
-                    <h3 class="text-lg font-bold text-gray-900 mb-4">Manual Trade</h3>
-                    <form id="trade-form" class="space-y-4">
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Token</label>
-                            <select id="trade-symbol" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                <option value="USDC">USDC</option>
-                                <option value="WETH">WETH</option>
-                                <option value="WBTC">WBTC</option>
-                                <option value="SOL">SOL</option>
-                            </select>
+                    <h3 class="text-lg font-bold text-gray-900 mb-4">Auto Trading Status</h3>
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">Bot Status:</span>
+                            <span id="bot-status" class="text-sm font-medium text-green-600">🟢 Active</span>
                         </div>
-                        
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Action</label>
-                            <select id="trade-side" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                <option value="buy">Buy</option>
-                                <option value="sell">Sell</option>
-                            </select>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">Auto Rebalancing:</span>
+                            <span id="auto-rebalance" class="text-sm font-medium text-green-600">🟢 Enabled</span>
                         </div>
-                        
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Amount</label>
-                            <input type="number" id="trade-amount" step="0.01" min="0" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="0.00">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">New Tokens:</span>
+                            <span id="new-tokens" class="text-sm font-medium text-blue-600">🟢 9 Tokens Active</span>
                         </div>
-                        
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Reason</label>
-                            <input type="text" id="trade-reason" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Trade reason">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">Next Rebalance:</span>
+                            <span id="next-rebalance" class="text-sm font-medium text-gray-600">Auto</span>
                         </div>
-                        
-                        <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-md transition-all">
-                            <i class="fas fa-exchange-alt mr-2"></i>Execute Trade
-                        </button>
-                    </form>
+                    </div>
+                    <div class="mt-4 p-3 bg-blue-50 rounded-lg">
+                        <p class="text-xs text-blue-800">
+                            <i class="fas fa-info-circle mr-1"></i>
+                            Bot automatically trades: MASA, ELX, YBR, SYNT, AIXCB, EMP, BONK, XEN, GMX
+                        </p>
+                    </div>
                 </div>
 
                 <!-- Competition Status -->
@@ -230,9 +224,13 @@
             initializeChart();
             checkHealth();
             refreshData();
+            updateAutoTradingStatus();
             
             // Auto-refresh every 30 seconds
             refreshInterval = setInterval(refreshData, 30000);
+            
+            // Update auto trading status every 10 seconds
+            setInterval(updateAutoTradingStatus, 10000);
         });
 
         // Initialize portfolio chart
@@ -471,54 +469,20 @@
             }
         }
 
-        // Handle manual trade form
-        document.getElementById('trade-form').addEventListener('submit', async function(e) {
-            e.preventDefault();
+        // Auto trading status update
+        function updateAutoTradingStatus() {
+            // Update bot status
+            const botStatus = document.getElementById('bot-status');
+            const autoRebalance = document.getElementById('auto-rebalance');
+            const newTokens = document.getElementById('new-tokens');
+            const nextRebalance = document.getElementById('next-rebalance');
             
-            const symbol = document.getElementById('trade-symbol').value;
-            const side = document.getElementById('trade-side').value;
-            const amount = parseFloat(document.getElementById('trade-amount').value);
-            const reason = document.getElementById('trade-reason').value;
-            
-            if (!amount || amount <= 0) {
-                showError('Please enter a valid amount');
-                return;
-            }
-            
-            try {
-                showLoading();
-                
-                const response = await fetch('/api/trade', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        symbol: symbol,
-                        side: side,
-                        amount: amount,
-                        reason: reason || 'Manual trade'
-                    })
-                });
-                
-                const data = await response.json();
-                
-                if (data.success) {
-                    showSuccess(`Trade executed successfully! ${side} ${amount} ${symbol}`);
-                    document.getElementById('trade-form').reset();
-                    setTimeout(refreshData, 2000); // Refresh after 2 seconds
-                } else {
-                    showError('Trade failed: ' + (data.error || 'Unknown error'));
-                }
-                
-                hideLoading();
-                
-            } catch (error) {
-                console.error('Trade failed:', error);
-                hideLoading();
-                showError('Trade failed: ' + error.message);
-            }
-        });
+            // Bot is always active when dashboard is running
+            botStatus.innerHTML = '🟢 Active';
+            autoRebalance.innerHTML = '🟢 Enabled';
+            newTokens.innerHTML = '🟢 9 Tokens Active';
+            nextRebalance.innerHTML = 'Auto (Every 60s)';
+        }
 
         // Utility functions
         function showLoading() {

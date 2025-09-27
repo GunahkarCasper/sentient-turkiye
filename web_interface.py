@@ -28,6 +28,11 @@ def index():
     """Main dashboard page"""
     return render_template('index.html')
 
+@app.route('/installation-guide')
+def installation_guide():
+    """SentientResearchAgent installation guide page"""
+    return render_template('installation_guide.html')
+
 @app.route('/api/status')
 def get_status():
     """Get portfolio status"""
@@ -70,14 +75,28 @@ def execute_trade():
         if not symbol or not side or amount <= 0:
             return jsonify({"error": "Invalid trade parameters"}), 400
         
-        order = {
-            "symbol": symbol,
-            "side": side,
-            "amount": amount,
-            "reason": reason
-        }
+        # Create order based on symbol and side
+        if side == "buy":
+            order = {
+                "type": "buy_usdc_small",
+                "symbol": symbol,
+                "amount_usd": amount,
+                "reason": reason
+            }
+        else:
+            order = {
+                "type": "sell",
+                "symbol": symbol,
+                "amount_usd": amount,
+                "reason": reason
+            }
         
-        success = manager.execute_trade(order)
+        # Execute the trade using portfolio manager's execution method
+        if side == "buy":
+            success = manager._execute_buy_usdc_small_order(order)
+        else:
+            success = manager._execute_sell_order(order)
+        
         return jsonify({"success": success})
         
     except Exception as e:

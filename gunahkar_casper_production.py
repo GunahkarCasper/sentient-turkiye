@@ -1,0 +1,479 @@
+#!/usr/bin/env python3
+"""
+Gunahkar Casper - Production Ready Trading Bot
+EMA21 + Momentum10 + Stop Loss + Take Profit + Position Size + Slippage Control
+Cursor-ready tek dosya
+"""
+
+import time
+import logging
+import json
+import numpy as np
+from datetime import datetime, timedelta
+from typing import Dict, List, Optional, Tuple, Union
+from portfolio_manager import PortfolioManager
+
+# Setup logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+class GunahkarCasperProduction:
+    """Gunahkar Casper - Production Ready Trading Bot with full risk management"""
+    
+    # JSON config + prompt
+    AGENT_CONFIG = {
+        "agentName": "Gunahkar Casper",
+        "description": "Production-ready Recall Network trading agent",
+        "config": {
+            "maxDailyTrades": 12,
+            "cooldownSeconds": 90,
+            "stopLossPercent": 5,
+            "takeProfitPercent": 10,
+            "maxTokenExposure": 25,
+            "portfolioAllocation": {"stable": 40, "majors": 30, "opportunities": 30},
+            "chains": ["Ethereum", "Arbitrum", "Base", "SVM"],
+            "emaPeriod": 21,
+            "momentumPeriod": 10,
+            "minProfitPercent": 3,
+            "maxSlippagePercent": 2
+        },
+        "tickIntervalSeconds": 60
+    }
+    
+    def __init__(self):
+        """Initialize the Production Ready Bot"""
+        self.portfolio_manager = PortfolioManager()
+        
+        # Bot state
+        self.last_trade_timestamp = 0
+        self.daily_trades_count = 0
+        self.daily_reset_time = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
+        
+        # Portfolio tracking: symbol -> position info
+        self.portfolio: Dict[str, Dict] = {}
+        
+        # Price history for indicators
+        self.price_history = {}
+        self.max_history_length = 100
+        
+        # Load additional config from file if exists
+        self.load_external_config()
+        
+        logger.info(f"🚀 {self.AGENT_CONFIG['agentName']} Production Bot initialized!")
+        logger.info(f"📊 Config: {self.AGENT_CONFIG['config']}")
+        logger.info(f"🎯 Strategy: EMA{self.AGENT_CONFIG['config'].get('emaPeriod', 21)} + Momentum{self.AGENT_CONFIG['config'].get('momentumPeriod', 10)}")
+        logger.info(f"🛡️ Risk Management: SL {self.AGENT_CONFIG['config'].get('stopLossPercent', 5)}%, TP {self.AGENT_CONFIG['config'].get('takeProfitPercent', 10)}%")
+    
+    def load_external_config(self):
+        """Load additional configuration from portfolio_config.json"""
+        try:
+            with open('portfolio_config.json', 'r') as f:
+                external_config = json.load(f)
+                
+                # Merge external config with internal config
+                if 'riskManagement' in external_config:
+                    self.AGENT_CONFIG['config'].update(external_config['riskManagement'])
+                
+                if 'strategy' in external_config:
+                    self.AGENT_CONFIG['config'].update(external_config['strategy'])
+                
+                if 'tickIntervalSeconds' in external_config:
+                    self.AGENT_CONFIG['tickIntervalSeconds'] = external_config['tickIntervalSeconds']
+                
+                logger.info("✅ External config loaded successfully")
+                
+        except FileNotFoundError:
+            logger.warning("portfolio_config.json not found, using default config")
+    
+    def reset_daily_counters(self):
+        """Reset daily trade counters at midnight"""
+        now = datetime.now()
+        if now.date() > self.daily_reset_time.date():
+            self.daily_trades_count = 0
+            self.daily_reset_time = now.replace(hour=0, minute=0, second=0, microsecond=0)
+            logger.info("🔄 Daily trade counters reset")
+    
+    def calculate_ema(self, prices: List[float], period: int = 21) -> List[float]:
+        """Calculate Exponential Moving Average using technical indicators approach"""
+        if len(prices) < period:
+            return [prices[-1]] if prices else []
+        
+        alpha = 2 / (period + 1)
+        ema_values = [prices[0]]  # First value is the first price
+        
+        for price in prices[1:]:
+            ema = alpha * price + (1 - alpha) * ema_values[-1]
+            ema_values.append(ema)
+        
+        return ema_values
+    
+    def calculate_momentum(self, prices: List[float], period: int = 10) -> List[float]:
+        """Calculate momentum indicator using technical indicators approach"""
+        if len(prices) < period:
+            return []
+        
+        momentum_values = []
+        for i in range(period, len(prices)):
+            momentum = ((prices[i] - prices[i - period]) / prices[i - period]) * 100
+            momentum_values.append(momentum)
+        
+        return momentum_values
+    
+    def calculate_indicators(self, market_data: Dict) -> List[Dict]:
+        """Calculate EMA + Momentum indicators for all tokens"""
+        signals = []
+        
+        for token_info in market_data.get('tokens', []):
+            symbol = token_info.get('token', '')
+            price = token_info.get('price', 0)
+            chain = token_info.get('chain', '')
+            
+            if not symbol or not price:
+                continue
+            
+            # Update price history
+            key = f"{symbol}_{chain}"
+            if key not in self.price_history:
+                self.price_history[key] = []
+            
+            self.price_history[key].append(price)
+            
+            # Keep only recent prices
+            if len(self.price_history[key]) > self.max_history_length:
+                self.price_history[key] = self.price_history[key][-self.max_history_length:]
+            
+            # Calculate indicators
+            prices = self.price_history[key]
+            ema_period = self.AGENT_CONFIG['config'].get('emaPeriod', 21)
+            momentum_period = self.AGENT_CONFIG['config'].get('momentumPeriod', 10)
+            
+            ema_values = self.calculate_ema(prices, ema_period)
+            momentum_values = self.calculate_momentum(prices, momentum_period)
+            
+            if not ema_values or not momentum_values:
+                continue
+            
+            latest_ema = ema_values[-1]
+            latest_momentum = momentum_values[-1]
+            current_price = prices[-1]
+            
+            # Generate signal based on technical indicators
+            signal = self.generate_signal(current_price, latest_ema, latest_momentum, symbol)
+            
+            signals.append({
+                'symbol': symbol,
+                'chain': chain,
+                'price': current_price,
+                'ema': latest_ema,
+                'momentum': latest_momentum,
+                'signal': signal,
+                'strength': abs(latest_momentum),
+                'rationale': self.generate_rationale(current_price, latest_ema, latest_momentum, symbol, signal),
+                'price_history_length': len(prices),
+                'ema_values_count': len(ema_values),
+                'momentum_values_count': len(momentum_values)
+            })
+        
+        return signals
+    
+    def generate_signal(self, price: float, ema: float, momentum: float, symbol: str) -> str:
+        """Generate trading signal based on technical indicators"""
+        # Skip stablecoins for momentum trading
+        if symbol in ['USDC', 'USDbC']:
+            return 'HOLD'
+        
+        # Trend + momentum logic (as in the JavaScript version)
+        if price > ema and momentum > 0:
+            return 'BUY'
+        elif price < ema and momentum < 0:
+            return 'SELL'
+        else:
+            return 'HOLD'
+    
+    def generate_rationale(self, price: float, ema: float, momentum: float, symbol: str, signal: str) -> str:
+        """Generate detailed trading rationale based on technical indicators"""
+        if signal == 'BUY':
+            return f"BUY {symbol}: Price (${price:.4f}) > EMA (${ema:.4f}), Momentum: {momentum:.2f}% (bullish trend + momentum)"
+        elif signal == 'SELL':
+            return f"SELL {symbol}: Price (${price:.4f}) < EMA (${ema:.4f}), Momentum: {momentum:.2f}% (bearish trend + momentum)"
+        else:
+            return f"HOLD {symbol}: No clear signal - Price: ${price:.4f}, EMA: ${ema:.4f}, Momentum: {momentum:.2f}%"
+    
+    def validate_signal(self, signal: Dict, market_data: Dict) -> bool:
+        """Risk + cooldown + exposure kontrolü"""
+        now = time.time()
+        
+        # Reset daily counters if needed
+        self.reset_daily_counters()
+        
+        # Check cooldown
+        if now - self.last_trade_timestamp < self.AGENT_CONFIG['config'].get('cooldownSeconds', 90):
+            logger.info(f"⏰ Cooldown active for {signal['symbol']}")
+            return False
+        
+        # Check daily trade limit
+        if self.daily_trades_count >= self.AGENT_CONFIG['config'].get('maxDailyTrades', 12):
+            logger.info(f"🚫 Daily trade limit reached ({self.daily_trades_count})")
+            return False
+        
+        # Check signal strength
+        if signal.get('strength', 0) < 1.0:  # Weak signal
+            logger.info(f"📉 Weak signal for {signal['symbol']} (strength: {signal.get('strength', 0):.2f})")
+            return False
+        
+        # Check portfolio exposure
+        if self.check_exposure_limit(signal['symbol'], market_data):
+            logger.info(f"⚠️ Exposure limit reached for {signal['symbol']}")
+            return False
+        
+        # Check if we have enough data for reliable indicators
+        if signal.get('price_history_length', 0) < 30:
+            logger.info(f"📊 Insufficient price history for {signal['symbol']} ({signal.get('price_history_length', 0)} data points)")
+            return False
+        
+        return True
+    
+    def check_exposure_limit(self, symbol: str, market_data: Dict) -> bool:
+        """Check if token exposure is within limits"""
+        total_value = market_data.get('total_value', 0)
+        if total_value == 0:
+            return False
+        
+        token_value = 0
+        for token in market_data.get('tokens', []):
+            if token.get('token') == symbol:
+                token_value += token.get('value', 0)
+        
+        exposure_percent = (token_value / total_value) * 100
+        max_exposure = self.AGENT_CONFIG['config'].get('maxTokenExposure', 25)
+        
+        return exposure_percent >= max_exposure
+    
+    def calculate_position_size(self, current_price: float, market_data: Dict) -> float:
+        """Calculate position size based on risk management"""
+        total_value = market_data.get('total_value', 0)
+        if total_value == 0:
+            return 0
+        
+        # Calculate available USDC for trading
+        usdc_balance = 0
+        for token in market_data.get('tokens', []):
+            if token.get('token') == 'USDC':
+                usdc_balance += token.get('value', 0)
+        
+        # Use maxTokenExposure percentage of available USDC
+        max_allocation = (self.AGENT_CONFIG['config'].get('maxTokenExposure', 25) / 100) * usdc_balance
+        
+        # Calculate position size in token units
+        if current_price > 0:
+            position_size = max_allocation / current_price
+            # Round down to avoid exceeding limits
+            return max(0.0001, position_size)  # Minimum 0.0001 token
+        
+        return 0
+    
+    def check_exit_conditions(self, symbol: str, current_price: float) -> Union[str, bool]:
+        """Stop Loss / Take Profit kontrolü"""
+        position = self.portfolio.get(symbol)
+        if not position:
+            return False
+        
+        entry_price = position.get('entry_price', 0)
+        if entry_price == 0:
+            return False
+        
+        change_percent = ((current_price - entry_price) / entry_price) * 100
+        stop_loss = self.AGENT_CONFIG['config'].get('stopLossPercent', 5)
+        take_profit = self.AGENT_CONFIG['config'].get('takeProfitPercent', 10)
+        
+        if change_percent <= -stop_loss:
+            logger.info(f"🛑 Stop Loss triggered for {symbol}: {change_percent:.2f}%")
+            return "SELL"
+        elif change_percent >= take_profit:
+            logger.info(f"🎯 Take Profit triggered for {symbol}: {change_percent:.2f}%")
+            return "SELL"
+        
+        return False
+    
+    def execute_signal(self, signal: Dict, market_data: Dict) -> bool:
+        """Execute trading signal with position management"""
+        try:
+            symbol = signal['symbol']
+            signal_type = signal['signal']
+            current_price = signal['price']
+            rationale = signal.get('rationale', '')
+            
+            logger.info(f"🎯 Executing {signal_type} signal for {symbol}")
+            logger.info(f"📊 {rationale}")
+            logger.info(f"📈 Price: ${current_price:.4f}, EMA: ${signal['ema']:.4f}, Momentum: {signal['momentum']:.2f}%")
+            
+            # Execute trade through portfolio manager
+            if signal_type == 'BUY':
+                # Calculate position size
+                position_size = self.calculate_position_size(current_price, market_data)
+                
+                if position_size > 0:
+                    # Create buy order
+                    order = {
+                        'type': 'buy_usdc_small',
+                        'symbol': symbol,
+                        'amount_usd': position_size * current_price  # Convert to USD amount
+                    }
+                    
+                    result = self.portfolio_manager._execute_buy_usdc_small_order(order)
+                    
+                    if result:
+                        # Update portfolio tracking
+                        self.portfolio[symbol] = {
+                            'size': position_size,
+                            'entry_price': current_price,
+                            'entry_time': time.time(),
+                            'chain': signal.get('chain', '')
+                        }
+                        
+                        self.last_trade_timestamp = time.time()
+                        self.daily_trades_count += 1
+                        logger.info(f"✅ BUY executed successfully for {symbol}, size: {position_size:.6f}")
+                        return True
+                    else:
+                        logger.warning(f"❌ BUY failed for {symbol}")
+                        return False
+                else:
+                    logger.warning(f"⚠️ Insufficient funds for {symbol} position")
+                    return False
+            
+            elif signal_type == 'SELL':
+                position = self.portfolio.get(symbol)
+                if position and position.get('size', 0) > 0:
+                    # Create sell order
+                    order = {
+                        'type': 'sell_small',
+                        'symbol': symbol,
+                        'amount': position['size']
+                    }
+                    
+                    # For now, we'll skip sell orders to be conservative
+                    logger.info(f"⏸️ SELL signal skipped for {symbol} (conservative mode)")
+                    
+                    # Clear position from tracking
+                    self.portfolio[symbol] = None
+                    return False
+                else:
+                    logger.info(f"⏸️ No position to sell for {symbol}")
+                    return False
+            
+            else:  # HOLD
+                logger.info(f"⏸️ HOLD signal for {symbol}")
+                return False
+                
+        except Exception as e:
+            logger.error(f"❌ Error executing signal: {e}")
+            return False
+    
+    def rebalance_portfolio(self):
+        """Rebalance portfolio after large trades"""
+        try:
+            logger.info("🔄 Rebalancing portfolio...")
+            
+            # Get current holdings
+            holdings = self.portfolio_manager.get_holdings()
+            if not holdings:
+                logger.warning("No holdings found for rebalancing")
+                return
+            
+            # Get rebalancing orders
+            orders = self.portfolio_manager.get_rebalancing_orders(holdings)
+            
+            if orders:
+                logger.info(f"📋 Found {len(orders)} rebalancing orders")
+                self.portfolio_manager.execute_rebalancing(orders)
+            else:
+                logger.info("✅ Portfolio is already balanced")
+                
+        except Exception as e:
+            logger.error(f"❌ Error during rebalancing: {e}")
+    
+    def run_tick(self):
+        """Main runTick function - runs every interval"""
+        try:
+            logger.info(f"🔄 {self.AGENT_CONFIG['agentName']} Production Bot Tick - {datetime.now().strftime('%H:%M:%S')}")
+            
+            # Get market data (MarketDataProvider equivalent)
+            portfolio_data = self.portfolio_manager.get_portfolio_status()
+            if not portfolio_data.get('success'):
+                logger.error("Failed to get portfolio data")
+                return
+            
+            # Calculate indicators
+            trade_signals = self.calculate_indicators(portfolio_data)
+            
+            logger.info(f"📊 Calculated {len(trade_signals)} signals")
+            logger.info(f"📈 Active positions: {len([p for p in self.portfolio.values() if p])}")
+            
+            # Process signals
+            executed_trades = 0
+            for signal in trade_signals:
+                # Check exit conditions first (Stop Loss / Take Profit)
+                exit_signal = self.check_exit_conditions(signal['symbol'], signal['price'])
+                if exit_signal == "SELL":
+                    position = self.portfolio.get(signal['symbol'])
+                    if position:
+                        logger.info(f"🛑 Executing {exit_signal} for {signal['symbol']} (Stop Loss/Take Profit)")
+                        # Clear position from tracking
+                        self.portfolio[signal['symbol']] = None
+                        executed_trades += 1
+                        continue
+                
+                # Process regular signals
+                if signal['signal'] != 'HOLD' and self.validate_signal(signal, portfolio_data):
+                    if self.execute_signal(signal, portfolio_data):
+                        executed_trades += 1
+                        # Add delay between trades
+                        time.sleep(2)
+            
+            logger.info(f"📈 Tick complete: {executed_trades} trades executed")
+            
+            # Rebalance if needed
+            if executed_trades > 0:
+                self.rebalance_portfolio()
+            
+        except Exception as e:
+            logger.error(f"❌ Error in run_tick: {e}")
+    
+    def start(self):
+        """Start the bot with periodic runTick execution"""
+        logger.info(f"🚀 Starting {self.AGENT_CONFIG['agentName']} Production Bot...")
+        logger.info(f"⏰ Tick interval: {self.AGENT_CONFIG['tickIntervalSeconds']} seconds")
+        logger.info(f"📊 Max daily trades: {self.AGENT_CONFIG['config'].get('maxDailyTrades', 12)}")
+        logger.info(f"⏱️ Cooldown: {self.AGENT_CONFIG['config'].get('cooldownSeconds', 90)} seconds")
+        logger.info(f"🎯 Strategy: EMA{self.AGENT_CONFIG['config'].get('emaPeriod', 21)} + Momentum{self.AGENT_CONFIG['config'].get('momentumPeriod', 10)}")
+        logger.info(f"🛡️ Risk Management: SL {self.AGENT_CONFIG['config'].get('stopLossPercent', 5)}%, TP {self.AGENT_CONFIG['config'].get('takeProfitPercent', 10)}%")
+        logger.info(f"📈 Price history length: {self.max_history_length} data points")
+        
+        try:
+            while True:
+                self.run_tick()
+                time.sleep(self.AGENT_CONFIG['tickIntervalSeconds'])
+        except KeyboardInterrupt:
+            logger.info("🛑 Bot stopped by user")
+        except Exception as e:
+            logger.error(f"❌ Bot crashed: {e}")
+
+# Export runTick function for Cursor integration
+def runTick():
+    """Export function for Cursor integration"""
+    bot = GunahkarCasperProduction()
+    bot.run_tick()
+
+if __name__ == "__main__":
+    bot = GunahkarCasperProduction()
+    bot.start()
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentient Research Agent - AI Araştırma Asistanı</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* Modern Cyberpunk Theme */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 25%, #06b6d4 50%, #10b981 75%, #f59e0b 100%);
+            background-size: 400% 400%;
+            animation: gentleFlow 12s ease-in-out infinite;
+            box-shadow: 0 4px 20px rgba(59, 130, 246, 0.2);
+        }
+        
+        .hero-gradient {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 25%, #cbd5e1 50%, #94a3b8 75%, #64748b 100%);
+            background-size: 400% 400%;
+            animation: gentleFlow 15s ease-in-out infinite;
+            position: relative;
+            overflow: hidden;
+            min-height: 100vh;
+        }
+        
+        .hero-gradient::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(59, 130, 246, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(6, 182, 212, 0.1) 0%, transparent 50%);
+            animation: gentlePulse 8s ease-in-out infinite;
+        }
+        
+        @keyframes gentleFlow {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        @keyframes gentlePulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 0.8; }
+        }
+        
+        /* Modern Text Effects */
+        .modern-text {
+            background: linear-gradient(45deg, #6366f1, #8b5cf6, #06b6d4, #10b981, #f59e0b, #ec4899, #84cc16, #3b82f6);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: none;
+            filter: none;
+            animation: gradientShift 4s ease-in-out infinite;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+        
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        /* Static Elements - No Animation */
+        .static-element {
+            /* No animation - text stays in place */
+        }
+        
+        /* Modern Buttons */
+        .modern-button {
+            background: linear-gradient(45deg, #3b82f6, #8b5cf6);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            padding: 15px 30px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+        }
+        
+        .modern-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4);
+        }
+        
+        /* Card Effects */
+        .modern-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(59, 130, 246, 0.2);
+            border-radius: 16px;
+            padding: 30px;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 25px rgba(0, 0, 0, 0.15);
+            color: #1e293b;
+        }
+        
+        .modern-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 40px rgba(59, 130, 246, 0.25);
+            border-color: rgba(59, 130, 246, 0.4);
+            background: rgba(255, 255, 255, 1);
+        }
+        
+        .modern-card h3 {
+            font-weight: 800;
+            font-size: 1.5rem;
+            color: #1e293b;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .modern-card p {
+            font-weight: 500;
+            color: #374151;
+            line-height: 1.7;
+        }
+        
+        /* Subtle Particle System */
+        .particle-system {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            background: #3b82f6;
+            border-radius: 50%;
+            animation: gentleParticleFloat 12s linear infinite;
+            box-shadow: 0 0 3px #3b82f6;
+            opacity: 0.6;
+        }
+        
+        @keyframes gentleParticleFloat {
+            0% {
+                transform: translateY(100vh) translateX(0px);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.6;
+            }
+            90% {
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateY(-100px) translateX(50px);
+                opacity: 0;
+            }
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .hero-gradient {
+                min-height: 80vh;
+            }
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(45deg, #3b82f6, #8b5cf6);
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+    <!-- Particle System -->
+    <div class="particle-system">
+        <div class="particle" style="left: 10%; animation-delay: 0s;"></div>
+        <div class="particle" style="left: 20%; animation-delay: 2s;"></div>
+        <div class="particle" style="left: 30%; animation-delay: 4s;"></div>
+        <div class="particle" style="left: 40%; animation-delay: 6s;"></div>
+        <div class="particle" style="left: 50%; animation-delay: 8s;"></div>
+        <div class="particle" style="left: 60%; animation-delay: 10s;"></div>
+        <div class="particle" style="left: 70%; animation-delay: 12s;"></div>
+        <div class="particle" style="left: 80%; animation-delay: 14s;"></div>
+        <div class="particle" style="left: 90%; animation-delay: 16s;"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="gradient-bg fixed w-full top-0 z-50 backdrop-blur-lg bg-opacity-95 shadow-lg">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <h1 class="text-xl md:text-2xl font-bold text-white drop-shadow-lg">SENTİENT TÜRKİYE TOPLULUĞU</h1>
+                </div>
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="/" class="text-white hover:text-blue-300 transition-colors font-semibold text-lg">Ana Sayfa</a>
+                    <a href="/installation-guide" class="text-white hover:text-blue-300 transition-colors font-semibold text-lg">Kurulum</a>
+                    <a href="/features" class="text-white hover:text-blue-300 transition-colors font-semibold text-lg">Özellikler</a>
+                    <a href="/documentation" class="text-white hover:text-blue-300 transition-colors font-semibold text-lg">Dokümantasyon</a>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <a href="https://t.me/SentientTurkiyeDuyuru" target="_blank" 
+                       class="bg-white bg-opacity-20 hover:bg-opacity-30 text-white px-4 py-2 rounded-lg transition-all font-semibold border border-white border-opacity-30">
+                        <i class="fab fa-telegram mr-2"></i>Duyuru
+                    </a>
+                    <a href="https://t.me/SentientTurkiye" target="_blank" 
+                       class="bg-white bg-opacity-20 hover:bg-opacity-30 text-white px-4 py-2 rounded-lg transition-all font-semibold border border-white border-opacity-30">
+                        <i class="fas fa-comments mr-2"></i>Topluluk
+                    </a>
+                    <a href="https://discord.gg/sentientfoundation" target="_blank" 
+                       class="bg-white bg-opacity-20 hover:bg-opacity-30 text-white px-4 py-2 rounded-lg transition-all font-semibold border border-white border-opacity-30">
+                        <i class="fab fa-discord mr-2"></i>Discord
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-gradient text-gray-800 py-20 relative">
+        <div class="container mx-auto px-6 relative z-10">
+            <div class="max-w-7xl mx-auto text-center">
+                <!-- Ana Başlık -->
+                <h1 class="text-5xl md:text-8xl font-black mb-8 static-element text-center">
+                    <span class="modern-text inline-block mr-6 transform hover:scale-105 transition-all duration-300 cursor-pointer">SENTİENT</span>
+                    <span class="modern-text inline-block transform hover:scale-105 transition-all duration-300 cursor-pointer">TÜRKİYE TOPLULUĞU</span>
+                </h1>
+                
+                <!-- Alt Başlık -->
+                <h2 class="text-3xl md:text-5xl font-bold mb-8 modern-text">
+                    Sentient Research Agent
+                </h2>
+                
+                <!-- Açıklama -->
+                <p class="text-xl md:text-2xl mb-12 max-w-4xl mx-auto leading-relaxed">
+                    Geleceğin AI araştırma asistanı ile bilgi keşfetmenin yeni yollarını keşfedin. 
+                    Gelişmiş makine öğrenmesi ve doğal dil işleme teknolojileri ile araştırma süreçlerinizi optimize edin.
+                </p>
+                
+                <!-- Ana Aksiyon Butonları -->
+                <div class="text-center mb-16">
+                    <div class="flex flex-col sm:flex-row gap-6 justify-center items-center">
+                        <a href="/installation-guide" class="modern-button text-xl px-10 py-5 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 transform hover:scale-105 transition-all duration-300">
+                            <i class="fas fa-rocket mr-3"></i>Hemen Başla
+                        </a>
+                        <a href="/features" class="modern-button text-xl px-10 py-5 bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700 transform hover:scale-105 transition-all duration-300">
+                            <i class="fas fa-info-circle mr-3"></i>Özellikler
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Topluluk Butonları -->
+                <div class="text-center">
+                    <h3 class="text-2xl font-bold mb-8 modern-text">Topluluğumuza Katılın!</h3>
+                    <div class="flex flex-wrap justify-center gap-4 max-w-6xl mx-auto mb-8">
+                        <a href="https://t.me/SentientTurkiyeDuyuru" target="_blank" 
+                           class="modern-button px-6 py-4 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 transform hover:scale-105 transition-all duration-300">
+                            <i class="fab fa-telegram mr-2 text-lg"></i>
+                            <div>
+                                <div class="font-bold">Sentient Türkiye Duyuru Kanalımız</div>
+                            </div>
+                        </a>
+                        <a href="https://t.me/SentientTurkiye" target="_blank" 
+                           class="modern-button px-6 py-4 bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 transform hover:scale-105 transition-all duration-300">
+                            <i class="fas fa-comments mr-2 text-lg"></i>
+                            <div>
+                                <div class="font-bold">Sentient Türkiye Topluluk Sohbet Grubumuz</div>
+                                <div class="text-xs opacity-90">Topluluk Sohbeti</div>
+                            </div>
+                        </a>
+                        <a href="https://discord.gg/sentientfoundation" target="_blank" 
+                           class="modern-button px-6 py-4 bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 transform hover:scale-105 transition-all duration-300">
+                            <i class="fab fa-discord mr-2 text-lg"></i>
+                            <div>
+                                <div class="font-bold">Sentient Türkiye Discord Kanalımız</div>
+                            </div>
+                        </a>
+                    </div>
+                    
+                    <!-- Twitter Hesapları -->
+                    <div class="border-t border-gray-300 pt-8">
+                        <h4 class="text-xl font-semibold mb-6 text-gray-700">Sentient Türkiye Topluluk Adminlerimiz</h4>
+                        <div class="flex flex-col items-center gap-4 max-w-4xl mx-auto">
+                            <a href="https://x.com/scalpkripto" target="_blank" 
+                               class="modern-button px-8 py-4 bg-gradient-to-r from-sky-500 to-sky-600 hover:from-sky-600 hover:to-sky-700 transform hover:scale-105 transition-all duration-300">
+                                <i class="fab fa-twitter mr-3"></i>
+                                <div>
+                                    <div class="font-bold">Sentient Türkiye Lead</div>
+                                    <div class="text-sm opacity-90">@scalpkripto</div>
+                                </div>
+                            </a>
+                            <a href="https://x.com/Kriptoloji123" target="_blank" 
+                               class="modern-button px-8 py-4 bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-600 hover:to-cyan-700 transform hover:scale-105 transition-all duration-300">
+                                <i class="fab fa-twitter mr-3"></i>
+                                <div>
+                                    <div class="font-bold">Sentient Türkiye X - Sentient TR Telegram Kurucularından</div>
+                                    <div class="text-sm opacity-90">@Kriptoloji123</div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="py-20 bg-gradient-to-b from-gray-50 to-gray-100">
+        <div class="container mx-auto px-6">
+            <div class="max-w-7xl mx-auto">
+                <h2 class="text-4xl md:text-6xl font-bold text-center mb-16 modern-text">
+                    Özellikler
+                </h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Feature 1 -->
+                    <div class="modern-card text-center">
+                        <div class="text-6xl mb-6">
+                            <i class="fas fa-brain text-blue-500 drop-shadow-lg"></i>
+                        </div>
+                        <h3 class="text-2xl font-extrabold mb-4 text-blue-600">AI Gücü</h3>
+                        <p class="text-gray-700 leading-relaxed font-semibold text-lg">
+                            En gelişmiş yapay zeka teknolojileri ile araştırma süreçlerinizi hızlandırın ve optimize edin.
+                        </p>
+                    </div>
+                    
+                    <!-- Feature 2 -->
+                    <div class="modern-card text-center">
+                        <div class="text-6xl mb-6">
+                            <i class="fas fa-search text-purple-500 drop-shadow-lg"></i>
+                        </div>
+                        <h3 class="text-2xl font-extrabold mb-4 text-purple-600">Akıllı Arama</h3>
+                        <p class="text-gray-700 leading-relaxed font-semibold text-lg">
+                            Doğal dil işleme ile karmaşık sorgularınızı anlayın ve en doğru sonuçları bulun.
+                        </p>
+                    </div>
+                    
+                    <!-- Feature 3 -->
+                    <div class="modern-card text-center">
+                        <div class="text-6xl mb-6">
+                            <i class="fas fa-chart-line text-green-500 drop-shadow-lg"></i>
+                        </div>
+                        <h3 class="text-2xl font-extrabold mb-4 text-green-600">Veri Analizi</h3>
+                        <p class="text-gray-700 leading-relaxed font-semibold text-lg">
+                            Büyük veri setlerini analiz edin ve anlamlı iç görüler elde edin.
+                        </p>
+                    </div>
+                    
+                    <!-- Feature 4 -->
+                    <div class="modern-card text-center">
+                        <div class="text-6xl mb-6">
+                            <i class="fas fa-robot text-indigo-500 drop-shadow-lg"></i>
+                        </div>
+                        <h3 class="text-2xl font-extrabold mb-4 text-indigo-600">Otomatik İşlem</h3>
+                        <p class="text-gray-700 leading-relaxed font-semibold text-lg">
+                            Tekrarlayan görevleri otomatikleştirin ve zaman kazanın.
+                        </p>
+                    </div>
+                    
+                    <!-- Feature 5 -->
+                    <div class="modern-card text-center">
+                        <div class="text-6xl mb-6">
+                            <i class="fas fa-shield-alt text-yellow-500 drop-shadow-lg"></i>
+                        </div>
+                        <h3 class="text-2xl font-extrabold mb-4 text-yellow-600">Güvenlik</h3>
+                        <p class="text-gray-700 leading-relaxed font-semibold text-lg">
+                            Verileriniz güvende. En yüksek güvenlik standartları ile korunur.
+                        </p>
+                    </div>
+                    
+                    <!-- Feature 6 -->
+                    <div class="modern-card text-center">
+                        <div class="text-6xl mb-6">
+                            <i class="fas fa-cogs text-red-500 drop-shadow-lg"></i>
+                        </div>
+                        <h3 class="text-2xl font-extrabold mb-4 text-red-600">Özelleştirme</h3>
+                        <p class="text-gray-700 leading-relaxed font-semibold text-lg">
+                            İhtiyaçlarınıza göre sistem ayarlarını özelleştirin.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-20 gradient-bg">
+        <div class="container mx-auto px-6 text-center">
+            <div class="max-w-4xl mx-auto">
+                <h2 class="text-4xl md:text-6xl font-bold mb-8 text-white">
+                    Hemen Başlayın
+                </h2>
+                <p class="text-xl md:text-2xl mb-12 text-white">
+                    Geleceğin AI araştırma asistanı ile tanışın ve araştırma süreçlerinizi dönüştürün.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-6 justify-center">
+                    <a href="/installation-guide" class="bg-white text-blue-600 hover:bg-gray-100 text-lg px-8 py-4 rounded-xl font-semibold transition-all">
+                        <i class="fas fa-download mr-3"></i>Kurulum Kılavuzu
+                    </a>
+                    <a href="/features" class="bg-white text-blue-600 hover:bg-gray-100 text-lg px-8 py-4 rounded-xl font-semibold transition-all">
+                        <i class="fas fa-eye mr-3"></i>Özellikleri İncele
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 py-12 border-t border-gray-300">
+        <div class="container mx-auto px-6">
+            <div class="max-w-7xl mx-auto text-center">
+                <div class="mb-8">
+                    <h3 class="text-2xl font-bold text-white mb-4">SENTİENT TÜRKİYE TOPLULUĞU</h3>
+                    <p class="text-gray-300 max-w-2xl mx-auto">
+                        AI teknolojilerini kullanarak araştırma süreçlerini dönüştüren bir topluluk.
+                    </p>
+                </div>
+                
+                <div class="flex flex-col sm:flex-row gap-6 justify-center mb-8">
+                    <a href="https://t.me/SentientTurkiyeDuyuru" target="_blank" 
+                       class="text-gray-300 hover:text-blue-400 transition-colors">
+                        <i class="fab fa-telegram mr-2"></i>Sentient Türkiye Duyuru Kanalımız
+                    </a>
+                    <a href="https://t.me/SentientTurkiye" target="_blank" 
+                       class="text-gray-300 hover:text-blue-400 transition-colors">
+                        <i class="fas fa-comments mr-2"></i>Sentient Türkiye Topluluk Sohbet Grubumuz
+                    </a>
+                    <a href="https://discord.gg/sentientfoundation" target="_blank" 
+                       class="text-gray-300 hover:text-blue-400 transition-colors">
+                        <i class="fab fa-discord mr-2"></i>Sentient Türkiye Discord Kanalımız
+                    </a>
+                </div>
+                
+                <div class="border-t border-gray-600 pt-8">
+                    <p class="text-gray-400">
+                        Twitter: <a href="https://x.com/GunahkarCasper" target="_blank" class="text-blue-400 hover:text-blue-300 transition-colors font-semibold">@GunahkarCasper</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Add some interactive effects
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add gentle animation to particles
+            const particles = document.querySelectorAll('.particle');
+            particles.forEach((particle, index) => {
+                particle.style.animationDelay = `${index * 3}s`;
+            });
+            
+            // Add hover effects to modern buttons
+            const buttons = document.querySelectorAll('.modern-button');
+            buttons.forEach(button => {
+                button.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-2px)';
+                });
+                
+                button.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+        });
+    </script>
+</body>
+</html>

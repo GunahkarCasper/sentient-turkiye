@@ -1,0 +1,13 @@
+{
+  "token": "8319141154:AAETZrBZvTLHgq6L7qMESKZQzDGHK71yaEg",
+  "chat_id": 1272038595,
+  "allowed_users": [1272038595],
+  "admin_users": [1272038595],
+  "settings": {
+    "auto_notifications": true,
+    "notification_interval": 300,
+    "trade_alerts": true,
+    "portfolio_alerts": true,
+    "competition_alerts": true
+  }
+}

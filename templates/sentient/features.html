@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentient Research Agent Özellikler</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #DC143C 0%, #B22222 50%, #8B0000 100%);
+            box-shadow: 0 4px 20px rgba(220, 20, 60, 0.3);
+        }
+        .feature-icon {
+            background: linear-gradient(135deg, #DC143C 0%, #FF0000 50%, #8B0000 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(2px 2px 4px rgba(220, 20, 60, 0.3));
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        /* SENTİENT TÜRKİYE TOPLULUĞU Stilleri */
+        .sentient-title {
+            font-family: 'Arial Black', sans-serif;
+            letter-spacing: 3px;
+            text-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+            animation: titleGlow 3s ease-in-out infinite alternate;
+            color: #333;
+        }
+        
+        .sentient-text {
+            background: linear-gradient(45deg, #6366f1, #8b5cf6, #06b6d4, #10b981, #f59e0b, #ec4899, #84cc16, #3b82f6);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: sentient3D 3s ease-in-out infinite, gradientShift3D 4s ease-in-out infinite;
+            display: inline-block;
+            margin-right: 15px;
+            font-weight: 900;
+            letter-spacing: 3px;
+            transform: perspective(500px) rotateX(15deg) rotateY(-5deg);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .sentient-text:hover {
+            transform: perspective(500px) rotateX(10deg) rotateY(0deg) scale(1.1);
+            animation-play-state: paused;
+        }
+        
+        .turkiye-text {
+            background: linear-gradient(45deg, #6366f1, #8b5cf6, #06b6d4, #10b981, #f59e0b, #ec4899, #84cc16, #3b82f6);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: turkiye3D 3.5s ease-in-out infinite, gradientShift3D 4s ease-in-out infinite;
+            display: inline-block;
+            margin-right: 15px;
+            font-weight: 900;
+            letter-spacing: 3px;
+            transform: perspective(500px) rotateX(15deg) rotateY(5deg);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .turkiye-text:hover {
+            transform: perspective(500px) rotateX(10deg) rotateY(0deg) scale(1.1);
+            animation-play-state: paused;
+        }
+        
+        .topluluk-text {
+            background: linear-gradient(45deg, #6366f1, #8b5cf6, #06b6d4, #10b981, #f59e0b, #ec4899, #84cc16, #3b82f6);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: topluluk3D 4s ease-in-out infinite, gradientShift3D 4s ease-in-out infinite;
+            display: inline-block;
+            font-weight: 900;
+            letter-spacing: 3px;
+            transform: perspective(500px) rotateX(15deg) rotateY(-3deg);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .topluluk-text:hover {
+            transform: perspective(500px) rotateX(10deg) rotateY(0deg) scale(1.1);
+            animation-play-state: paused;
+        }
+        
+        @keyframes titleGlow {
+            0% { 
+                text-shadow: 0 0 20px rgba(0, 0, 0, 0.3),
+                            0 0 40px rgba(255, 215, 0, 0.2),
+                            0 0 60px rgba(255, 165, 0, 0.1);
+            }
+            100% { 
+                text-shadow: 0 0 30px rgba(0, 0, 0, 0.5),
+                            0 0 60px rgba(255, 215, 0, 0.3),
+                            0 0 90px rgba(255, 165, 0, 0.2);
+            }
+        }
+        
+        @keyframes sentient3D {
+            0%, 100% { 
+                transform: perspective(500px) rotateX(15deg) rotateY(-5deg) rotateZ(0deg);
+            }
+            25% { 
+                transform: perspective(500px) rotateX(20deg) rotateY(-8deg) rotateZ(2deg);
+            }
+            50% { 
+                transform: perspective(500px) rotateX(10deg) rotateY(-2deg) rotateZ(-2deg);
+            }
+            75% { 
+                transform: perspective(500px) rotateX(18deg) rotateY(-6deg) rotateZ(1deg);
+            }
+        }
+        
+        @keyframes turkiye3D {
+            0%, 100% { 
+                transform: perspective(500px) rotateX(15deg) rotateY(5deg) rotateZ(0deg);
+            }
+            25% { 
+                transform: perspective(500px) rotateX(20deg) rotateY(8deg) rotateZ(-2deg);
+            }
+            50% { 
+                transform: perspective(500px) rotateX(10deg) rotateY(2deg) rotateZ(2deg);
+            }
+            75% { 
+                transform: perspective(500px) rotateX(18deg) rotateY(6deg) rotateZ(-1deg);
+            }
+        }
+        
+        @keyframes topluluk3D {
+            0%, 100% { 
+                transform: perspective(500px) rotateX(15deg) rotateY(-3deg) rotateZ(0deg);
+            }
+            25% { 
+                transform: perspective(500px) rotateX(20deg) rotateY(-6deg) rotateZ(1deg);
+            }
+            50% { 
+                transform: perspective(500px) rotateX(10deg) rotateY(0deg) rotateZ(-1deg);
+            }
+            75% { 
+                transform: perspective(500px) rotateX(18deg) rotateY(-4deg) rotateZ(0.5deg);
+            }
+        }
+        
+        @keyframes gradientShift3D {
+            0%, 100% { 
+                background-position: 0% 50%; 
+            }
+            50% { 
+                background-position: 100% 50%; 
+            }
+        }
+        
+        /* Responsive ayarlar */
+        @media (max-width: 768px) {
+            .sentient-title {
+                font-size: 1.8rem !important;
+                letter-spacing: 2px;
+            }
+            
+            .sentient-text, .turkiye-text, .topluluk-text {
+                display: block;
+                margin: 5px 0;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="gradient-bg text-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <i class="fas fa-brain text-3xl"></i>
+                    <div>
+                        <h1 class="text-2xl font-bold">Sentient Research Agent</h1>
+                        <p class="text-blue-100">Özellikler</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <!-- Topluluk Linkleri -->
+                    <div class="hidden md:flex items-center space-x-2">
+                        <a href="https://t.me/SentientTurkiyeDuyuru" target="_blank" 
+                           class="bg-white bg-opacity-20 hover:bg-opacity-30 px-3 py-2 rounded-lg transition-all" title="Duyuru Kanalı">
+                            <i class="fab fa-telegram text-xl"></i>
+                        </a>
+                        <a href="https://t.me/SentientTurkiye" target="_blank" 
+                           class="bg-white bg-opacity-20 hover:bg-opacity-30 px-3 py-2 rounded-lg transition-all" title="Chat Grubu">
+                            <i class="fas fa-comments text-lg"></i>
+                        </a>
+                        <a href="https://discord.gg/sentientfoundation" target="_blank" 
+                           class="bg-white bg-opacity-20 hover:bg-opacity-30 px-3 py-2 rounded-lg transition-all" title="Discord">
+                            <i class="fab fa-discord text-xl"></i>
+                        </a>
+                    </div>
+                    <a href="/" class="bg-white bg-opacity-20 hover:bg-opacity-30 px-4 py-2 rounded-lg transition-all">
+                        <i class="fas fa-home mr-2"></i>Ana Sayfa
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mx-auto px-6 py-12">
+        <!-- Türkiye Topluluğu Başlığı -->
+        <div class="text-center mb-12">
+            <h1 class="text-4xl md:text-5xl font-bold mb-4 sentient-title">
+                <span class="sentient-text">SENTİENT</span>
+                <span class="turkiye-text">TÜRKİYE</span>
+                <span class="topluluk-text">TOPLULUĞU</span>
+            </h1>
+        </div>
+        
+        <!-- Header -->
+        <div class="text-center mb-16">
+            <h2 class="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
+                Sentient Research Agent Özellikleri
+            </h2>
+            <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                ROMA (Research-Oriented Multi-Agent) sistemi ile güçlendirilmiş 
+                gelişmiş AI araştırma asistanının kapsamlı özelliklerini keşfedin.
+            </p>
+        </div>
+
+        <!-- Core Features -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-16">
+            <!-- AI Research -->
+            <div class="bg-white rounded-lg shadow-lg p-8 card-hover">
+                <div class="feature-icon text-5xl mb-6">
+                    <i class="fas fa-search"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-900 mb-4">AI Destekli Araştırma</h2>
+                <p class="text-gray-600 mb-6">
+                    Gelişmiş yapay zeka algoritmaları ile kapsamlı araştırma yapın. 
+                    Çoklu kaynak analizi, otomatik veri toplama ve akıllı bilgi organizasyonu.
+                </p>
+                <ul class="space-y-2 text-gray-600">
+                    <li><i class="fas fa-check text-green-500 mr-2"></i>Çoklu kaynak tarama</li>
+                    <li><i class="fas fa-check text-green-500 mr-2"></i>Otomatik veri doğrulama</li>
+                    <li><i class="fas fa-check text-green-500 mr-2"></i>Akıllı içerik analizi</li>
+                    <li><i class="fas fa-check text-green-500 mr-2"></i>Bilgi organizasyonu</li>
+                </ul>
+            </div>
+
+            <!-- ROMA Integration -->
+            <div class="bg-white rounded-lg shadow-lg p-8 card-hover">
+                <div class="feature-icon text-5xl mb-6">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-900 mb-4">ROMA Entegrasyonu</h2>
+                <p class="text-gray-600 mb-6">
+                    Research-Oriented Multi-Agent sistemi ile çoklu ajan tabanlı 
+                    araştırma süreçleri. Her ajan farklı görevlerde uzmanlaşmış.
+                </p>
+                <ul class="space-y-2 text-gray-600">
+                    <li><i class="fas fa-check text-green-500 mr-2"></i>Çoklu ajan koordinasyonu</li>
+                    <li><i class="fas fa-check text-green-500 mr-2"></i>Uzmanlaşmış görev dağılımı</li>
+                    <li><i class="fas fa-check text-green-500 mr-2"></i>Paralel işlem gücü</li>
+                    <li><i class="fas fa-check text-green-500 mr-2"></i>Dinamik görev yönetimi</li>
+                </ul>
+            </div>
+
+            <!-- Data Analysis -->
+            <div class="bg-white rounded-lg shadow-lg p-8 card-hover">
+                <div class="feature-icon text-5xl mb-6">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-900 mb-4">Gelişmiş Veri Analizi</h2>
+                <p class="text-gray-600 mb-6">
+                    Büyük veri setlerini analiz edin, trendleri keşfedin ve 
+                    anlamlı iç görüler elde edin. Makine öğrenmesi destekli analiz araçları.
+                </p>
+                <ul class="space-y-2 text-gray-600">
+                    <li><i class="fas fa-check text-green-500 mr-2"></i>Büyük veri işleme</li>
+                    <li><i class="fas fa-check text-green-500 mr-2"></i>Trend analizi</li>
+                    <li><i class="fas fa-check text-green-500 mr-2"></i>İstatistiksel modelleme</li>
+                    <li><i class="fas fa-check text-green-500 mr-2"></i>Görselleştirme araçları</li>
+                </ul>
+            </div>
+
+            <!-- S3 Integration -->
+            <div class="bg-white rounded-lg shadow-lg p-8 card-hover">
+                <div class="feature-icon text-5xl mb-6">
+                    <i class="fas fa-cloud"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-900 mb-4">S3 Veri Kalıcılığı</h2>
+                <p class="text-gray-600 mb-6">
+                    AWS S3 entegrasyonu ile verilerinizin güvenli ve kalıcı saklanması. 
+                    Çapraz platform uyumluluğu ve otomatik yedekleme.
+                </p>
+                <ul class="space-y-2 text-gray-600">
+                    <li><i class="fas fa-check text-green-500 mr-2"></i>Otomatik yedekleme</li>
+                    <li><i class="fas fa-check text-green-500 mr-2"></i>Çapraz platform senkronizasyon</li>
+                    <li><i class="fas fa-check text-green-500 mr-2"></i>Güvenli veri erişimi</li>
+                    <li><i class="fas fa-check text-green-500 mr-2"></i>Ölçeklenebilir depolama</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Technical Features -->
+        <div class="bg-white rounded-lg shadow-lg p-8 mb-16">
+            <h2 class="text-3xl font-bold text-gray-900 mb-8 text-center">Teknik Özellikler</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Docker Support -->
+                <div class="text-center">
+                    <div class="feature-icon text-4xl mb-4">
+                        <i class="fas fa-docker"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3">Docker Desteği</h3>
+                    <p class="text-gray-600">
+                        Kolay kurulum ve dağıtım için Docker konteyner desteği. 
+                        Çapraz platform uyumluluğu ve izole çalışma ortamı.
+                    </p>
+                </div>
+
+                <!-- Security -->
+                <div class="text-center">
+                    <div class="feature-icon text-4xl mb-4">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3">Kurumsal Güvenlik</h3>
+                    <p class="text-gray-600">
+                        Yol enjeksiyon koruması, AWS kimlik doğrulama, 
+                        güvenli ortam ayrıştırma ve montaj doğrulaması.
+                    </p>
+                </div>
+
+                <!-- Performance -->
+                <div class="text-center">
+                    <div class="feature-icon text-4xl mb-4">
+                        <i class="fas fa-tachometer-alt"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3">Yüksek Performans</h3>
+                    <p class="text-gray-600">
+                        UV paket yöneticisi, optimize edilmiş Docker görüntüleri 
+                        ve paralel işlem gücü ile maksimum performans.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- API Features -->
+        <div class="bg-white rounded-lg shadow-lg p-8 mb-16">
+            <h2 class="text-3xl font-bold text-gray-900 mb-8 text-center">API Entegrasyonları</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="text-center p-6 bg-gray-50 rounded-lg">
+                    <i class="fab fa-openai text-3xl text-gray-600 mb-3"></i>
+                    <h4 class="font-bold text-gray-900">OpenRouter</h4>
+                    <p class="text-sm text-gray-600">LLM API erişimi</p>
+                </div>
+                
+                <div class="text-center p-6 bg-gray-50 rounded-lg">
+                    <i class="fas fa-search text-3xl text-gray-600 mb-3"></i>
+                    <h4 class="font-bold text-gray-900">Exa API</h4>
+                    <p class="text-sm text-gray-600">Gelişmiş arama</p>
+                </div>
+                
+                <div class="text-center p-6 bg-gray-50 rounded-lg">
+                    <i class="fab fa-google text-3xl text-gray-600 mb-3"></i>
+                    <h4 class="font-bold text-gray-900">Google GenAI</h4>
+                    <p class="text-sm text-gray-600">AI model erişimi</p>
+                </div>
+                
+                <div class="text-center p-6 bg-gray-50 rounded-lg">
+                    <i class="fas fa-cloud text-3xl text-gray-600 mb-3"></i>
+                    <h4 class="font-bold text-gray-900">AWS S3</h4>
+                    <p class="text-sm text-gray-600">Veri depolama</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Use Cases -->
+        <div class="bg-white rounded-lg shadow-lg p-8 mb-16">
+            <h2 class="text-3xl font-bold text-gray-900 mb-8 text-center">Kullanım Alanları</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="space-y-4">
+                    <div class="flex items-start space-x-3">
+                        <i class="fas fa-graduation-cap text-blue-600 mt-1"></i>
+                        <div>
+                            <h4 class="font-bold text-gray-900">Akademik Araştırma</h4>
+                            <p class="text-gray-600 text-sm">Bilimsel makale analizi, literatür taraması ve veri toplama</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start space-x-3">
+                        <i class="fas fa-briefcase text-green-600 mt-1"></i>
+                        <div>
+                            <h4 class="font-bold text-gray-900">İş Analizi</h4>
+                            <p class="text-gray-600 text-sm">Pazar araştırması, rakip analizi ve trend keşfi</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start space-x-3">
+                        <i class="fas fa-chart-bar text-purple-600 mt-1"></i>
+                        <div>
+                            <h4 class="font-bold text-gray-900">Veri Bilimi</h4>
+                            <p class="text-gray-600 text-sm">Büyük veri analizi, makine öğrenmesi ve modelleme</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="space-y-4">
+                    <div class="flex items-start space-x-3">
+                        <i class="fas fa-newspaper text-red-600 mt-1"></i>
+                        <div>
+                            <h4 class="font-bold text-gray-900">İçerik Analizi</h4>
+                            <p class="text-gray-600 text-sm">Medya analizi, sosyal medya izleme ve trend analizi</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start space-x-3">
+                        <i class="fas fa-microscope text-orange-600 mt-1"></i>
+                        <div>
+                            <h4 class="font-bold text-gray-900">Bilimsel Keşif</h4>
+                            <p class="text-gray-600 text-sm">Hipotez testi, deney tasarımı ve sonuç analizi</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start space-x-3">
+                        <i class="fas fa-lightbulb text-yellow-600 mt-1"></i>
+                        <div>
+                            <h4 class="font-bold text-gray-900">Yenilik Araştırması</h4>
+                            <p class="text-gray-600 text-sm">Teknoloji trendleri, patent analizi ve fırsat keşfi</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CTA Section -->
+        <div class="gradient-bg text-white rounded-lg p-8 text-center">
+            <h2 class="text-3xl font-bold mb-4">Hemen Başlayın</h2>
+                <p class="text-xl mb-8 text-blue-100">
+                    Sentient Research Agent'ın güçlü özelliklerini keşfetmek için 
+                    kurulum kılavuzunu takip edin.
+                </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="/installation-guide" 
+                   class="bg-white text-red-700 hover:bg-red-50 px-8 py-4 rounded-lg font-bold text-lg transition-all transform hover:scale-105 shadow-lg hover:shadow-xl">
+                    <i class="fas fa-rocket mr-2"></i>Kurulum Kılavuzu
+                </a>
+                <a href="https://github.com/yourusername/SentientResearchAgent" target="_blank"
+                   class="border-2 border-white text-white hover:bg-white hover:text-red-700 px-8 py-4 rounded-lg font-bold text-lg transition-all shadow-lg hover:shadow-xl">
+                    <i class="fab fa-github mr-2"></i>GitHub'da Görüntüle
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

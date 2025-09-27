@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentient Research Agent Kurulum Kılavuzu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #DC143C 0%, #B22222 50%, #8B0000 100%);
+            box-shadow: 0 4px 20px rgba(220, 20, 60, 0.3);
+        }
+        .code-block {
+            background: #1a1a1a;
+            color: #f8f8f2;
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+            overflow-x: auto;
+        }
+        .step-card {
+            transition: all 0.3s ease;
+        }
+        .step-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        .tab-button {
+            transition: all 0.3s ease;
+        }
+        .tab-button.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        /* SENTİENT TÜRKİYE TOPLULUĞU Stilleri */
+        .sentient-title {
+            font-family: 'Arial Black', sans-serif;
+            letter-spacing: 3px;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+            animation: titleGlow 3s ease-in-out infinite alternate;
+            color: #333;
+        }
+        
+        .sentient-text {
+            background: linear-gradient(45deg, #6366f1, #8b5cf6, #06b6d4, #10b981, #f59e0b, #ec4899, #84cc16, #3b82f6);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: sentient3D 3s ease-in-out infinite, gradientShift3D 4s ease-in-out infinite;
+            display: inline-block;
+            margin-right: 15px;
+            font-weight: 900;
+            letter-spacing: 3px;
+            transform: perspective(500px) rotateX(15deg) rotateY(-5deg);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .sentient-text:hover {
+            transform: perspective(500px) rotateX(10deg) rotateY(0deg) scale(1.1);
+            animation-play-state: paused;
+        }
+        
+        .turkiye-text {
+            background: linear-gradient(45deg, #6366f1, #8b5cf6, #06b6d4, #10b981, #f59e0b, #ec4899, #84cc16, #3b82f6);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: turkiye3D 3.5s ease-in-out infinite, gradientShift3D 4s ease-in-out infinite;
+            display: inline-block;
+            margin-right: 15px;
+            font-weight: 900;
+            letter-spacing: 3px;
+            transform: perspective(500px) rotateX(15deg) rotateY(5deg);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .turkiye-text:hover {
+            transform: perspective(500px) rotateX(10deg) rotateY(0deg) scale(1.1);
+            animation-play-state: paused;
+        }
+        
+        .topluluk-text {
+            background: linear-gradient(45deg, #6366f1, #8b5cf6, #06b6d4, #10b981, #f59e0b, #ec4899, #84cc16, #3b82f6);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: topluluk3D 4s ease-in-out infinite, gradientShift3D 4s ease-in-out infinite;
+            display: inline-block;
+            font-weight: 900;
+            letter-spacing: 3px;
+            transform: perspective(500px) rotateX(15deg) rotateY(-3deg);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .topluluk-text:hover {
+            transform: perspective(500px) rotateX(10deg) rotateY(0deg) scale(1.1);
+            animation-play-state: paused;
+        }
+        
+        @keyframes titleGlow {
+            0% { 
+                text-shadow: 0 0 20px rgba(0, 0, 0, 0.3),
+                            0 0 40px rgba(255, 215, 0, 0.2),
+                            0 0 60px rgba(255, 165, 0, 0.1);
+            }
+            100% { 
+                text-shadow: 0 0 30px rgba(0, 0, 0, 0.5),
+                            0 0 60px rgba(255, 215, 0, 0.3),
+                            0 0 90px rgba(255, 165, 0, 0.2);
+            }
+        }
+        
+        @keyframes sentient3D {
+            0%, 100% { 
+                transform: perspective(500px) rotateX(15deg) rotateY(-5deg) rotateZ(0deg);
+            }
+            25% { 
+                transform: perspective(500px) rotateX(20deg) rotateY(-8deg) rotateZ(2deg);
+            }
+            50% { 
+                transform: perspective(500px) rotateX(10deg) rotateY(-2deg) rotateZ(-2deg);
+            }
+            75% { 
+                transform: perspective(500px) rotateX(18deg) rotateY(-6deg) rotateZ(1deg);
+            }
+        }
+        
+        @keyframes turkiye3D {
+            0%, 100% { 
+                transform: perspective(500px) rotateX(15deg) rotateY(5deg) rotateZ(0deg);
+            }
+            25% { 
+                transform: perspective(500px) rotateX(20deg) rotateY(8deg) rotateZ(-2deg);
+            }
+            50% { 
+                transform: perspective(500px) rotateX(10deg) rotateY(2deg) rotateZ(2deg);
+            }
+            75% { 
+                transform: perspective(500px) rotateX(18deg) rotateY(6deg) rotateZ(-1deg);
+            }
+        }
+        
+        @keyframes topluluk3D {
+            0%, 100% { 
+                transform: perspective(500px) rotateX(15deg) rotateY(-3deg) rotateZ(0deg);
+            }
+            25% { 
+                transform: perspective(500px) rotateX(20deg) rotateY(-6deg) rotateZ(1deg);
+            }
+            50% { 
+                transform: perspective(500px) rotateX(10deg) rotateY(0deg) rotateZ(-1deg);
+            }
+            75% { 
+                transform: perspective(500px) rotateX(18deg) rotateY(-4deg) rotateZ(0.5deg);
+            }
+        }
+        
+        @keyframes gradientShift3D {
+            0%, 100% { 
+                background-position: 0% 50%; 
+            }
+            50% { 
+                background-position: 100% 50%; 
+            }
+        }
+        
+        /* Responsive ayarlar */
+        @media (max-width: 768px) {
+            .sentient-title {
+                font-size: 1.8rem !important;
+                letter-spacing: 2px;
+            }
+            
+            .sentient-text, .turkiye-text, .topluluk-text {
+                display: block;
+                margin: 5px 0;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="gradient-bg text-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <i class="fas fa-brain text-3xl"></i>
+                    <div>
+                        <h1 class="text-2xl font-bold">Sentient Research Agent</h1>
+                        <p class="text-blue-100">Kurulum Kılavuzu</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <!-- Topluluk Linkleri -->
+                    <div class="hidden md:flex items-center space-x-2">
+                        <a href="https://t.me/SentientTurkiyeDuyuru" target="_blank" 
+                           class="bg-white bg-opacity-20 hover:bg-opacity-30 px-3 py-2 rounded-lg transition-all" title="Duyuru Kanalı">
+                            <i class="fab fa-telegram text-xl"></i>
+                        </a>
+                        <a href="https://t.me/SentientTurkiye" target="_blank" 
+                           class="bg-white bg-opacity-20 hover:bg-opacity-30 px-3 py-2 rounded-lg transition-all" title="Chat Grubu">
+                            <i class="fas fa-comments text-lg"></i>
+                        </a>
+                        <a href="https://discord.gg/sentientfoundation" target="_blank" 
+                           class="bg-white bg-opacity-20 hover:bg-opacity-30 px-3 py-2 rounded-lg transition-all" title="Discord">
+                            <i class="fab fa-discord text-xl"></i>
+                        </a>
+                    </div>
+                    <a href="/" class="bg-white bg-opacity-20 hover:bg-opacity-30 px-4 py-2 rounded-lg transition-all">
+                        <i class="fas fa-home mr-2"></i>Ana Sayfa
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mx-auto px-6 py-8">
+        <!-- Türkiye Topluluğu Başlığı -->
+        <div class="text-center mb-12">
+            <h1 class="text-4xl md:text-5xl font-bold mb-4 sentient-title">
+                <span class="sentient-text">SENTİENT</span>
+                <span class="turkiye-text">TÜRKİYE</span>
+                <span class="topluluk-text">TOPLULUĞU</span>
+            </h1>
+        </div>
+        
+        <!-- Introduction -->
+        <div class="bg-white rounded-lg shadow-md p-6 mb-8">
+            <div class="flex items-center mb-4">
+                <i class="fas fa-info-circle text-blue-600 text-2xl mr-3"></i>
+                <h2 class="text-2xl font-bold text-gray-900">Kurulum Seçenekleri</h2>
+            </div>
+            <p class="text-gray-600 mb-4">
+                Bu kılavuz, Sentient Research Agent'ın Docker veya yerel kurulum kullanılarak kurulmasına ilişkin ayrıntılı talimatlar sağlar.
+            </p>
+            
+            <!-- Installation Method Tabs -->
+            <div class="flex space-x-2 mb-6">
+                <button onclick="showTab('docker')" id="docker-tab" class="tab-button active px-4 py-2 rounded-lg border border-gray-300 hover:bg-gray-100">
+                    <i class="fas fa-docker mr-2"></i>Docker Kurulumu
+                </button>
+                <button onclick="showTab('native')" id="native-tab" class="tab-button px-4 py-2 rounded-lg border border-gray-300 hover:bg-gray-100">
+                    <i class="fas fa-terminal mr-2"></i>Yerel Kurulum
+                </button>
+            </div>
+        </div>
+
+        <!-- Quick Start -->
+        <div class="bg-white rounded-lg shadow-md p-6 mb-8">
+            <div class="flex items-center mb-4">
+                <i class="fas fa-rocket text-green-600 text-2xl mr-3"></i>
+                <h2 class="text-2xl font-bold text-gray-900">Hızlı Başlangıç</h2>
+            </div>
+            <div class="code-block">
+                <pre><code class="language-bash"># Repository'yi klonlayın
+git clone https://github.com/yourusername/SentientResearchAgent.git
+cd SentientResearchAgent
+
+# Kurulum komut dosyasını çalıştırın
+./setup.sh</code></pre>
+            </div>
+            <p class="text-gray-600 mt-4">
+                Kurulum komut dosyası aşağıdakiler arasında seçim yapmanızı isteyecektir:
+            </p>
+            <ul class="list-disc list-inside text-gray-600 mt-2 space-y-1">
+                <li><strong>Docker kurulumu</strong> - Konteynerli ortam, üretim için en iyisi</li>
+                <li><strong>Yerel kurulum</strong> - Doğrudan kurulum, geliştirme için en iyisi</li>
+            </ul>
+        </div>
+
+        <!-- Docker Installation -->
+        <div id="docker-content" class="tab-content">
+            <div class="bg-white rounded-lg shadow-md p-6 mb-8">
+                <div class="flex items-center mb-4">
+                    <i class="fas fa-docker text-blue-600 text-2xl mr-3"></i>
+                    <h2 class="text-2xl font-bold text-gray-900">Docker Kurulumu</h2>
+                </div>
+
+                <div class="step-card bg-gray-50 rounded-lg p-6 mb-6">
+                    <h3 class="text-xl font-bold text-gray-900 mb-4">
+                        <i class="fas fa-play text-green-600 mr-2"></i>Hızlı Kurulum
+                    </h3>
+                    <div class="code-block">
+                        <pre><code class="language-bash">./setup.sh --docker
+# veya
+make setup-docker</code></pre>
+                    </div>
+                </div>
+
+                <div class="step-card bg-gray-50 rounded-lg p-6 mb-6">
+                    <h3 class="text-xl font-bold text-gray-900 mb-4">
+                        <i class="fas fa-cogs text-blue-600 mr-2"></i>Ne Yapar
+                    </h3>
+                    <ul class="list-disc list-inside text-gray-600 space-y-2">
+                        <li>Docker ve Docker Compose kurulumunu kontrol eder</li>
+                        <li><code>.env</code> şablondan dosya yaratır</li>
+                        <li>Hızlı bağımlılık kurulumu için UV kullanarak optimize edilmiş Docker görüntüleri oluşturur</li>
+                        <li>Tüm hizmetleri başlatır (arka uç ve ön uç)</li>
+                        <li>Hizmetlerin sağlığını doğrular</li>
+                    </ul>
+                </div>
+
+                <div class="step-card bg-gray-50 rounded-lg p-6 mb-6">
+                    <h3 class="text-xl font-bold text-gray-900 mb-4">
+                        <i class="fas fa-terminal text-purple-600 mr-2"></i>Docker Komutları
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="code-block">
+                            <pre><code class="language-bash"># Logları görüntüle
+cd docker && docker compose logs -f
+
+# Servisleri durdur
+cd docker && docker compose down</code></pre>
+                        </div>
+                        <div class="code-block">
+                            <pre><code class="language-bash"># Servisleri yeniden başlat
+cd docker && docker compose restart
+
+# Durumu görüntüle
+cd docker && docker compose ps</code></pre>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="step-card bg-gray-50 rounded-lg p-6 mb-6">
+                    <h3 class="text-xl font-bold text-gray-900 mb-4">
+                        <i class="fas fa-sitemap text-orange-600 mr-2"></i>Docker Mimarlık
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <h4 class="font-bold text-gray-800 mb-2">Arka Uç</h4>
+                            <ul class="text-gray-600 space-y-1">
+                                <li>• UV paket yöneticili Python 3.12</li>
+                                <li>• Port: 5000</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-gray-800 mb-2">Ön Uç</h4>
+                            <ul class="text-gray-600 space-y-1">
+                                <li>• Node.js 23.11.0</li>
+                                <li>• npm 10.9.2</li>
+                                <li>• Port: 5173</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Native Installation -->
+        <div id="native-content" class="tab-content hidden">
+            <div class="bg-white rounded-lg shadow-md p-6 mb-8">
+                <div class="flex items-center mb-4">
+                    <i class="fas fa-terminal text-green-600 text-2xl mr-3"></i>
+                    <h2 class="text-2xl font-bold text-gray-900">Yerel Kurulum (Ubuntu/Debian)</h2>
+                </div>
+
+                <div class="step-card bg-gray-50 rounded-lg p-6 mb-6">
+                    <h3 class="text-xl font-bold text-gray-900 mb-4">
+                        <i class="fas fa-play text-green-600 mr-2"></i>Hızlı Kurulum
+                    </h3>
+                    <div class="code-block">
+                        <pre><code class="language-bash">./setup.sh --native
+# veya
+make setup-native</code></pre>
+                    </div>
+                </div>
+
+                <div class="step-card bg-gray-50 rounded-lg p-6 mb-6">
+                    <h3 class="text-xl font-bold text-gray-900 mb-4">
+                        <i class="fas fa-list text-blue-600 mr-2"></i>Ne Yapar
+                    </h3>
+                    <ul class="list-disc list-inside text-gray-600 space-y-2">
+                        <li>Deadsnakes PPA'dan Python 3.12 yükler</li>
+                        <li>PDM ve UV paket yöneticilerini yükler</li>
+                        <li>NVM, Node.js 23.11.0 ve npm 10.9.2'yi yükler</li>
+                        <li>UV arka ucu ile PDM projesini başlatır</li>
+                        <li>Sanal ortam oluşturur ve bağımlılıkları yükler</li>
+                        <li>Ön uç bağımlılıklarını yükler</li>
+                        <li>Gerekli dizinler oluşturur</li>
+                    </ul>
+                </div>
+
+                <div class="step-card bg-gray-50 rounded-lg p-6 mb-6">
+                    <h3 class="text-xl font-bold text-gray-900 mb-4">
+                        <i class="fas fa-wrench text-purple-600 mr-2"></i>Manuel Adımlar
+                    </h3>
+                    
+                    <div class="space-y-6">
+                        <div>
+                            <h4 class="font-bold text-gray-800 mb-2">1. Python 3.12'yi yükleyin</h4>
+                            <div class="code-block">
+                                <pre><code class="language-bash">sudo add-apt-repository ppa:deadsnakes/ppa
+sudo apt update
+sudo apt install python3.12 python3.12-venv python3.12-dev</code></pre>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 class="font-bold text-gray-800 mb-2">2. PDM ve UV yükleyin</h4>
+                            <div class="code-block">
+                                <pre><code class="language-bash"># PDM yükle
+curl -sSL https://pdm-project.org/install-pdm.py | python3 -
+
+# UV yükle
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# PATH'e ekle (~/.bashrc'ye ekle)
+export PATH="$HOME/.local/bin:$PATH"
+source "$HOME/.cargo/env"</code></pre>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 class="font-bold text-gray-800 mb-2">3. Node.js yükleyin</h4>
+                            <div class="code-block">
+                                <pre><code class="language-bash"># NVM yükle
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash
+source ~/.bashrc
+
+# Node.js ve npm yükle
+nvm install 23.11.0
+nvm use 23.11.0
+npm install -g npm@10.9.2</code></pre>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 class="font-bold text-gray-800 mb-2">4. Kurulum Projesi</h4>
+                            <div class="code-block">
+                                <pre><code class="language-bash"># PDM'yi başlat
+pdm init --non-interactive --python 3.12 --dist
+pdm config use_uv true
+
+# Bağımlılıkları yükle
+eval "$(pdm venv activate)"
+pdm install
+
+# Ön uç yükle
+cd frontend && npm install</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Configuration -->
+        <div class="bg-white rounded-lg shadow-md p-6 mb-8">
+            <div class="flex items-center mb-4">
+                <i class="fas fa-cog text-blue-600 text-2xl mr-3"></i>
+                <h2 class="text-2xl font-bold text-gray-900">Yapılandırma</h2>
+            </div>
+
+            <div class="step-card bg-gray-50 rounded-lg p-6 mb-6">
+                <h3 class="text-xl font-bold text-gray-900 mb-4">
+                    <i class="fas fa-file text-green-600 mr-2"></i>Çevre Dosyası
+                </h3>
+                <p class="text-gray-600 mb-4">
+                    Kopyala <code>.env.example</code> için <code>.env</code> ve LLM API anahtarlarınızı ekleyin:
+                </p>
+                <div class="code-block">
+                    <pre><code class="language-bash"># OpenRouter API Key (gerekli)
+OPENROUTER_API_KEY=your_openrouter_api_key_here
+
+# İsteğe bağlı API Anahtarları
+EXA_API_KEY=your_exa_api_key_here
+GOOGLE_GENAI_API_KEY=your_google_genai_api_key_here</code></pre>
+                </div>
+            </div>
+
+            <div class="step-card bg-gray-50 rounded-lg p-6 mb-6">
+                <h3 class="text-xl font-bold text-gray-900 mb-4">
+                    <i class="fas fa-cloud text-blue-600 mr-2"></i>S3 Montaj Yapılandırması
+                </h3>
+                <p class="text-gray-600 mb-4">
+                    İsteğe bağlı: Kapsamlı S3 montajını yapılandırın:
+                </p>
+                <div class="code-block">
+                    <pre><code class="language-bash"># ===== S3 Montaj Yapılandırması =====
+# S3 montajını etkinleştir (kabul eder: true/yes/1/on/enabled)
+S3_MOUNT_ENABLED=true
+
+# Evrensel montaj dizini (tüm platformlarda aynı)
+S3_MOUNT_DIR=/opt/sentient
+
+# AWS S3 Yapılandırması
+S3_BUCKET_NAME=your-s3-bucket
+AWS_ACCESS_KEY_ID=your_aws_key
+AWS_SECRET_ACCESS_KEY=your_aws_secret
+AWS_REGION=us-east-1
+
+# ===== E2B Entegrasyonu (İsteğe bağlı) =====
+E2B_API_KEY=your_e2b_api_key_here</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Running the Application -->
+        <div class="bg-white rounded-lg shadow-md p-6 mb-8">
+            <div class="flex items-center mb-4">
+                <i class="fas fa-play-circle text-green-600 text-2xl mr-3"></i>
+                <h2 class="text-2xl font-bold text-gray-900">Uygulamayı Çalıştırma</h2>
+            </div>
+
+            <div class="step-card bg-gray-50 rounded-lg p-6 mb-6">
+                <h3 class="text-xl font-bold text-gray-900 mb-4">
+                    <i class="fas fa-desktop text-blue-600 mr-2"></i>Ekran Kullanımı (Önerilen)
+                </h3>
+                <div class="code-block">
+                    <pre><code class="language-bash"># Arka uç başlat
+screen -S backend_server
+eval "$(pdm venv activate)"
+python -m sentientresearchagent
+# Ctrl+A, sonra D ile ayrıl
+
+# Ön uç başlat
+screen -S frontend_server
+cd frontend && npm run dev
+# Ctrl+A, sonra D ile ayrıl
+
+# Ekranları görüntüle
+screen -ls
+
+# Ekrana yeniden bağlan
+screen -r backend_server</code></pre>
+                </div>
+            </div>
+
+            <div class="step-card bg-gray-50 rounded-lg p-6 mb-6">
+                <h3 class="text-xl font-bold text-gray-900 mb-4">
+                    <i class="fas fa-terminal text-purple-600 mr-2"></i>Doğrudan Koşu
+                </h3>
+                <div class="code-block">
+                    <pre><code class="language-bash"># Terminal 1 - Arka Uç
+eval "$(pdm venv activate)"
+python -m sentientresearchagent
+
+# Terminal 2 - Ön Uç
+cd frontend && npm run dev</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Troubleshooting -->
+        <div class="bg-white rounded-lg shadow-md p-6 mb-8">
+            <div class="flex items-center mb-4">
+                <i class="fas fa-tools text-red-600 text-2xl mr-3"></i>
+                <h2 class="text-2xl font-bold text-gray-900">Sorun Giderme</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="step-card bg-gray-50 rounded-lg p-6">
+                    <h3 class="text-xl font-bold text-gray-900 mb-4">
+                        <i class="fas fa-docker text-blue-600 mr-2"></i>Docker Sorunları
+                    </h3>
+                    <ul class="list-disc list-inside text-gray-600 space-y-2">
+                        <li><strong>Port çatışmaları:</strong> 5000 ve 5173 numaralı bağlantı noktalarının ücretsiz olduğundan emin olun</li>
+                        <li><strong>İzin reddedildi:</strong> Docker komutlarını sudo ile çalıştırın veya kullanıcıyı docker grubuna ekleyin</li>
+                        <li><strong>Build başarısızlıkları:</strong> Docker önbelleğini temizle <code>docker system prune</code></li>
+                    </ul>
+                </div>
+
+                <div class="step-card bg-gray-50 rounded-lg p-6">
+                    <h3 class="text-xl font-bold text-gray-900 mb-4">
+                        <i class="fas fa-terminal text-green-600 mr-2"></i>Yerel Kurulum Sorunları
+                    </h3>
+                    <ul class="list-disc list-inside text-gray-600 space-y-2">
+                        <li><strong>Python sürümü:</strong> Python 3.12'nin aktif olduğundan emin olun</li>
+                        <li><strong>PDM bulunamadı:</strong> Eklemek <code>~/.local/bin</code> path'e</li>
+                        <li><strong>UV bulunamadı:</strong> Kaynak <code>~/.cargo/env</code></li>
+                        <li><strong>Node versiyonu:</strong> Kullanmak <code>nvm use 23.11.0</code> versiyonları değiştirmek için</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Health Checks -->
+        <div class="bg-white rounded-lg shadow-md p-6 mb-8">
+            <div class="flex items-center mb-4">
+                <i class="fas fa-heartbeat text-green-600 text-2xl mr-3"></i>
+                <h2 class="text-2xl font-bold text-gray-900">Sağlık Kontrolleri</h2>
+            </div>
+            <div class="code-block">
+                <pre><code class="language-bash"># Arka uç kontrolü
+curl http://localhost:5000/api/health
+
+# Ön uç kontrolü
+curl http://localhost:3000</code></pre>
+            </div>
+        </div>
+
+        <!-- Security Features -->
+        <div class="bg-white rounded-lg shadow-md p-6 mb-8">
+            <div class="flex items-center mb-4">
+                <i class="fas fa-shield-alt text-blue-600 text-2xl mr-3"></i>
+                <h2 class="text-2xl font-bold text-gray-900">Güvenlik Özellikleri</h2>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="space-y-4">
+                    <div class="flex items-start space-x-3">
+                        <i class="fas fa-lock text-red-600 mt-1"></i>
+                        <div>
+                            <h4 class="font-bold text-gray-800">Yol Enjeksiyon Koruması</h4>
+                            <p class="text-gray-600 text-sm">Doğrulanmış mount dizinleri güvenlik açıklarını önler</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-3">
+                        <i class="fas fa-key text-blue-600 mt-1"></i>
+                        <div>
+                            <h4 class="font-bold text-gray-800">AWS Kimlik Bilgilerinin Doğrulanması</h4>
+                            <p class="text-gray-600 text-sm">Uçuş öncesi kontroller, montajdan önce S3 kova erişimini sağlar</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="space-y-4">
+                    <div class="flex items-start space-x-3">
+                        <i class="fas fa-file-shield text-green-600 mt-1"></i>
+                        <div>
+                            <h4 class="font-bold text-gray-800">Güvenli Ortam Ayrıştırma</h4>
+                            <p class="text-gray-600 text-sm">Yapılandırma dosyalarının ve ortam değişkenlerinin güvenli işlenmesi</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-3">
+                        <i class="fas fa-check-circle text-purple-600 mt-1"></i>
+                        <div>
+                            <h4 class="font-bold text-gray-800">Montaj Doğrulaması</h4>
+                            <p class="text-gray-600 text-sm">Devam etmeden önce montaj işlevselliğinin kapsamlı testi</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.classList.remove('active');
+            });
+            
+            // Show selected tab content
+            document.getElementById(tabName + '-content').classList.remove('hidden');
+            
+            // Add active class to selected tab
+            document.getElementById(tabName + '-tab').classList.add('active');
+        }
+
+        // Initialize with Docker tab active
+        document.addEventListener('DOMContentLoaded', function() {
+            showTab('docker');
+        });
+    </script>
+</body>
+</html>
